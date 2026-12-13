@@ -1,0 +1,118 @@
+{
+  "binary_sha256": "6c11478decb636767bea7940afe8669db85ac18182f30947d936dc2ec3d99982",
+  "longest_silence_ms": 0.020833333333333332,
+  "results": [
+    {
+      "mode": "system",
+      "volume": 0,
+      "muted": false,
+      "pcm_dbfs": -35.07652282714844,
+      "aac_dbfs": -35.0765266418457
+    },
+    {
+      "mode": "system",
+      "volume": 0.8,
+      "muted": false,
+      "pcm_dbfs": -35.07652282714844,
+      "aac_dbfs": -35.07548522949219
+    },
+    {
+      "mode": "system",
+      "volume": 0.1,
+      "muted": false,
+      "pcm_dbfs": -35.0765266418457,
+      "aac_dbfs": -35.07745361328125
+    },
+    {
+      "mode": "system",
+      "volume": 0.5,
+      "muted": false,
+      "pcm_dbfs": -35.1021614074707,
+      "aac_dbfs": -35.10652160644531
+    },
+    {
+      "mode": "system",
+      "volume": 1,
+      "muted": false,
+      "pcm_dbfs": -34.947235107421875,
+      "aac_dbfs": -34.95054626464844
+    },
+    {
+      "mode": "system",
+      "volume": 0.8,
+      "muted": true,
+      "pcm_dbfs": -35.07652282714844,
+      "aac_dbfs": -35.07478713989258
+    },
+    {
+      "mode": "system",
+      "volume": 0,
+      "muted": false,
+      "pcm_dbfs": -35.07652282714844,
+      "aac_dbfs": -35.076786041259766
+    },
+    {
+      "mode": "device",
+      "volume": 0,
+      "muted": false,
+      "pcm_dbfs": -131.0592041015625,
+      "aac_dbfs": -131.06283569335938
+    },
+    {
+      "mode": "device",
+      "volume": 0.8,
+      "muted": false,
+      "pcm_dbfs": -38.437870025634766,
+      "aac_dbfs": -38.45516586303711
+    },
+    {
+      "mode": "device_compensated",
+      "volume": 0,
+      "muted": false,
+      "pcm_dbfs": -35.058406829833984,
+      "aac_dbfs": -35.05924606323242
+    },
+    {
+      "mode": "device_compensated",
+      "volume": 0.8,
+      "muted": false,
+      "pcm_dbfs": -35.05840301513672,
+      "aac_dbfs": -35.059383392333984
+    },
+    {
+      "mode": "device_compensated",
+      "volume": 0.1,
+      "muted": false,
+      "pcm_dbfs": -35.05839920043945,
+      "aac_dbfs": -35.05875778198242
+    },
+    {
+      "mode": "device_compensated",
+      "volume": 0.5,
+      "muted": false,
+      "pcm_dbfs": -34.90818405151367,
+      "aac_dbfs": -34.907081604003906
+    },
+    {
+      "mode": "device_compensated",
+      "volume": 1,
+      "muted": false,
+      "pcm_dbfs": -35.05840301513672,
+      "aac_dbfs": -35.06016540527344
+    },
+    {
+      "mode": "device_compensated",
+      "volume": 0.8,
+      "muted": true,
+      "pcm_dbfs": -35.058406829833984,
+      "aac_dbfs": -35.05957794189453
+    },
+    {
+      "mode": "device_compensated",
+      "volume": 0,
+      "muted": false,
+      "pcm_dbfs": -131.05841064453125,
+      "aac_dbfs": -131.06455993652344
+    }
+  ]
+}

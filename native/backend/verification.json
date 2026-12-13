@@ -1,0 +1,12 @@
+{
+  "selection_cases": 24,
+  "sample_count": 12,
+  "max_score_difference": 0.0,
+  "rust_analysis_and_export": true,
+  "no_automatic_export": true,
+  "protected_media_and_cors": true,
+  "python_not_on_worker_path": true,
+  "recording_save_seconds": 0.418577,
+  "hardware_recording_bookmark_analysis_export": true,
+  "realtime_audio_encoding": true
+}

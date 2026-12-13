@@ -1,0 +1,573 @@
+{
+  "windows": 80,
+  "real_audio_tracks": 3,
+  "max_score_error": 1.1205673217773438e-05,
+  "positive_windows": 7,
+  "median_rust_ms": 4.396700001962017,
+  "p95_rust_ms": 5.019399992306717,
+  "binary_bytes": 20105728,
+  "model_bytes": 15032201,
+  "checks": [
+    {
+      "name": "silence",
+      "max_score_error": 3.061352060740319e-09,
+      "tensorflow_laughter": 0.0,
+      "rust_laughter": 0.0,
+      "rust_ms": 4.421799996634945
+    },
+    {
+      "name": "noise",
+      "max_score_error": 2.3245811462402344e-06,
+      "tensorflow_laughter": 6.845589086879045e-05,
+      "rust_laughter": 6.845593452453613e-05,
+      "rust_ms": 4.289100004825741
+    },
+    {
+      "name": "track_1@0.0",
+      "max_score_error": 4.470348358154297e-06,
+      "tensorflow_laughter": 0.00037093288847245276,
+      "rust_laughter": 0.00037097930908203125,
+      "rust_ms": 4.332299999077804
+    },
+    {
+      "name": "track_1@0.5",
+      "max_score_error": 5.662441253662109e-06,
+      "tensorflow_laughter": 0.0005307676619850099,
+      "rust_laughter": 0.0005307495594024658,
+      "rust_ms": 4.590700002154335
+    },
+    {
+      "name": "track_1@1.0",
+      "max_score_error": 1.1205673217773438e-05,
+      "tensorflow_laughter": 0.007375719491392374,
+      "rust_laughter": 0.007375597953796387,
+      "rust_ms": 4.726899991510436
+    },
+    {
+      "name": "track_1@1.5",
+      "max_score_error": 3.933906555175781e-06,
+      "tensorflow_laughter": 0.07784819602966309,
+      "rust_laughter": 0.07784846425056458,
+      "rust_ms": 4.908699993393384
+    },
+    {
+      "name": "track_1@2.0",
+      "max_score_error": 1.862645149230957e-06,
+      "tensorflow_laughter": 0.062196534126996994,
+      "rust_laughter": 0.0621965229511261,
+      "rust_ms": 5.071699997643009
+    },
+    {
+      "name": "track_1@2.5",
+      "max_score_error": 1.8924474716186523e-06,
+      "tensorflow_laughter": 0.00040939098107628524,
+      "rust_laughter": 0.0004093647003173828,
+      "rust_ms": 4.153899993980303
+    },
+    {
+      "name": "track_1@3.0",
+      "max_score_error": 2.0712614059448242e-06,
+      "tensorflow_laughter": 0.012460456229746342,
+      "rust_laughter": 0.012460410594940186,
+      "rust_ms": 4.165999998804182
+    },
+    {
+      "name": "track_1@3.5",
+      "max_score_error": 1.0728836059570312e-06,
+      "tensorflow_laughter": 0.025404376909136772,
+      "rust_laughter": 0.02540433406829834,
+      "rust_ms": 5.342899996321648
+    },
+    {
+      "name": "track_1@4.0",
+      "max_score_error": 9.238719940185547e-07,
+      "tensorflow_laughter": 0.06652045249938965,
+      "rust_laughter": 0.06652048230171204,
+      "rust_ms": 4.740600008517504
+    },
+    {
+      "name": "track_1@4.5",
+      "max_score_error": 1.430511474609375e-06,
+      "tensorflow_laughter": 0.08659352362155914,
+      "rust_laughter": 0.08659288287162781,
+      "rust_ms": 4.418600001372397
+    },
+    {
+      "name": "track_1@5.0",
+      "max_score_error": 9.685754776000977e-07,
+      "tensorflow_laughter": 0.14816324412822723,
+      "rust_laughter": 0.14816227555274963,
+      "rust_ms": 4.861299996264279
+    },
+    {
+      "name": "track_1@5.5",
+      "max_score_error": 3.844499588012695e-06,
+      "tensorflow_laughter": 0.1438627392053604,
+      "rust_laughter": 0.1438634991645813,
+      "rust_ms": 4.392699993331917
+    },
+    {
+      "name": "track_1@6.0",
+      "max_score_error": 1.2234525570420374e-07,
+      "tensorflow_laughter": 0.004302234388887882,
+      "rust_laughter": 0.00430220365524292,
+      "rust_ms": 4.167399994912557
+    },
+    {
+      "name": "track_1@6.5",
+      "max_score_error": 5.364418029785156e-07,
+      "tensorflow_laughter": 0.057727694511413574,
+      "rust_laughter": 0.05772823095321655,
+      "rust_ms": 4.546199998003431
+    },
+    {
+      "name": "track_1@7.0",
+      "max_score_error": 2.384185791015625e-06,
+      "tensorflow_laughter": 0.03470633924007416,
+      "rust_laughter": 0.0347062349319458,
+      "rust_ms": 4.849100005230866
+    },
+    {
+      "name": "track_1@7.5",
+      "max_score_error": 9.834766387939453e-07,
+      "tensorflow_laughter": 0.08777299523353577,
+      "rust_laughter": 0.08777260780334473,
+      "rust_ms": 4.633999997167848
+    },
+    {
+      "name": "track_1@8.0",
+      "max_score_error": 1.6689300537109375e-06,
+      "tensorflow_laughter": 0.053368132561445236,
+      "rust_laughter": 0.05336835980415344,
+      "rust_ms": 4.312999997637235
+    },
+    {
+      "name": "track_1@8.5",
+      "max_score_error": 1.4901161193847656e-06,
+      "tensorflow_laughter": 0.028800873085856438,
+      "rust_laughter": 0.02880057692527771,
+      "rust_ms": 4.382600003737025
+    },
+    {
+      "name": "track_1@9.0",
+      "max_score_error": 1.7285346984863281e-06,
+      "tensorflow_laughter": 0.0020238456781953573,
+      "rust_laughter": 0.002023845911026001,
+      "rust_ms": 3.9868000021670014
+    },
+    {
+      "name": "track_1@9.5",
+      "max_score_error": 1.1324882507324219e-06,
+      "tensorflow_laughter": 0.0006327089504338801,
+      "rust_laughter": 0.0006327331066131592,
+      "rust_ms": 4.20109998958651
+    },
+    {
+      "name": "track_1@10.0",
+      "max_score_error": 1.1324882507324219e-06,
+      "tensorflow_laughter": 0.00031245165155269206,
+      "rust_laughter": 0.00031244754791259766,
+      "rust_ms": 4.13220000336878
+    },
+    {
+      "name": "track_1@10.5",
+      "max_score_error": 1.2442469596862793e-06,
+      "tensorflow_laughter": 0.007706892676651478,
+      "rust_laughter": 0.007706940174102783,
+      "rust_ms": 4.414700000779703
+    },
+    {
+      "name": "track_1@11.0",
+      "max_score_error": 1.3113021850585938e-06,
+      "tensorflow_laughter": 0.00458109425380826,
+      "rust_laughter": 0.004581153392791748,
+      "rust_ms": 4.36479999916628
+    },
+    {
+      "name": "track_1@11.5",
+      "max_score_error": 1.9222497940063477e-06,
+      "tensorflow_laughter": 0.0074138035997748375,
+      "rust_laughter": 0.007413655519485474,
+      "rust_ms": 4.444999998668209
+    },
+    {
+      "name": "track_1@12.0",
+      "max_score_error": 2.5331974029541016e-06,
+      "tensorflow_laughter": 2.5012370770127745e-06,
+      "rust_laughter": 2.5331974029541016e-06,
+      "rust_ms": 4.218400004901923
+    },
+    {
+      "name": "track_1@12.5",
+      "max_score_error": 9.5367431640625e-07,
+      "tensorflow_laughter": 0.0015765068819746375,
+      "rust_laughter": 0.001576542854309082,
+      "rust_ms": 4.43289999384433
+    },
+    {
+      "name": "track_2@0.0",
+      "max_score_error": 5.27501106262207e-06,
+      "tensorflow_laughter": 0.0016886810772120953,
+      "rust_laughter": 0.001688629388809204,
+      "rust_ms": 4.145599988987669
+    },
+    {
+      "name": "track_2@0.5",
+      "max_score_error": 1.4603137969970703e-06,
+      "tensorflow_laughter": 0.010987408459186554,
+      "rust_laughter": 0.010987430810928345,
+      "rust_ms": 4.004599992185831
+    },
+    {
+      "name": "track_2@1.0",
+      "max_score_error": 1.0132789611816406e-06,
+      "tensorflow_laughter": 0.027300436049699783,
+      "rust_laughter": 0.027300477027893066,
+      "rust_ms": 5.070300001534633
+    },
+    {
+      "name": "track_2@1.5",
+      "max_score_error": 1.2516975402832031e-06,
+      "tensorflow_laughter": 0.06707380712032318,
+      "rust_laughter": 0.0670742392539978,
+      "rust_ms": 4.34480000694748
+    },
+    {
+      "name": "track_2@2.0",
+      "max_score_error": 1.5497207641601562e-06,
+      "tensorflow_laughter": 0.04226551577448845,
+      "rust_laughter": 0.042265355587005615,
+      "rust_ms": 4.571700002998114
+    },
+    {
+      "name": "track_2@2.5",
+      "max_score_error": 3.4794211387634277e-06,
+      "tensorflow_laughter": 0.003687325632199645,
+      "rust_laughter": 0.0036873221397399902,
+      "rust_ms": 4.173199995420873
+    },
+    {
+      "name": "track_2@3.0",
+      "max_score_error": 7.078051567077637e-07,
+      "tensorflow_laughter": 0.008972631767392159,
+      "rust_laughter": 0.008972585201263428,
+      "rust_ms": 4.232399995089509
+    },
+    {
+      "name": "track_2@3.5",
+      "max_score_error": 5.364418029785156e-07,
+      "tensorflow_laughter": 0.020181963220238686,
+      "rust_laughter": 0.020181924104690552,
+      "rust_ms": 4.55070000316482
+    },
+    {
+      "name": "track_2@4.0",
+      "max_score_error": 5.21540641784668e-07,
+      "tensorflow_laughter": 0.05651797354221344,
+      "rust_laughter": 0.056518107652664185,
+      "rust_ms": 4.383500010590069
+    },
+    {
+      "name": "track_2@4.5",
+      "max_score_error": 3.5762786865234375e-07,
+      "tensorflow_laughter": 0.07448800653219223,
+      "rust_laughter": 0.07448774576187134,
+      "rust_ms": 4.297899999073707
+    },
+    {
+      "name": "track_2@5.0",
+      "max_score_error": 8.493661880493164e-07,
+      "tensorflow_laughter": 0.14589658379554749,
+      "rust_laughter": 0.1458958089351654,
+      "rust_ms": 4.317600003560074
+    },
+    {
+      "name": "track_2@5.5",
+      "max_score_error": 2.980232238769531e-07,
+      "tensorflow_laughter": 0.005200016312301159,
+      "rust_laughter": 0.005200088024139404,
+      "rust_ms": 4.16469998890534
+    },
+    {
+      "name": "track_2@6.0",
+      "max_score_error": 2.384185791015625e-07,
+      "tensorflow_laughter": 0.0014721216866746545,
+      "rust_laughter": 0.0014722049236297607,
+      "rust_ms": 4.120700003113598
+    },
+    {
+      "name": "track_2@6.5",
+      "max_score_error": 1.1324882507324219e-06,
+      "tensorflow_laughter": 0.06067044660449028,
+      "rust_laughter": 0.06067091226577759,
+      "rust_ms": 5.019399992306717
+    },
+    {
+      "name": "track_2@7.0",
+      "max_score_error": 3.039836883544922e-06,
+      "tensorflow_laughter": 0.014767879620194435,
+      "rust_laughter": 0.014767825603485107,
+      "rust_ms": 4.738200004794635
+    },
+    {
+      "name": "track_2@7.5",
+      "max_score_error": 1.1324882507324219e-06,
+      "tensorflow_laughter": 0.036124203354120255,
+      "rust_laughter": 0.03612399101257324,
+      "rust_ms": 4.536199994618073
+    },
+    {
+      "name": "track_2@8.0",
+      "max_score_error": 3.4868717193603516e-06,
+      "tensorflow_laughter": 0.04977571219205856,
+      "rust_laughter": 0.04977524280548096,
+      "rust_ms": 4.107599990675226
+    },
+    {
+      "name": "track_2@8.5",
+      "max_score_error": 9.98377799987793e-07,
+      "tensorflow_laughter": 0.004493746440857649,
+      "rust_laughter": 0.004493802785873413,
+      "rust_ms": 4.289099990273826
+    },
+    {
+      "name": "track_2@9.0",
+      "max_score_error": 2.562999725341797e-06,
+      "tensorflow_laughter": 0.0012914183316752315,
+      "rust_laughter": 0.001291424036026001,
+      "rust_ms": 4.1689999925438315
+    },
+    {
+      "name": "track_2@9.5",
+      "max_score_error": 1.7881393432617188e-06,
+      "tensorflow_laughter": 0.0008185417391359806,
+      "rust_laughter": 0.0008185207843780518,
+      "rust_ms": 4.804399999557063
+    },
+    {
+      "name": "track_2@10.0",
+      "max_score_error": 1.5944242477416992e-06,
+      "tensorflow_laughter": 9.888786007650197e-05,
+      "rust_laughter": 9.888410568237305e-05,
+      "rust_ms": 4.532299994025379
+    },
+    {
+      "name": "track_2@10.5",
+      "max_score_error": 2.130866050720215e-06,
+      "tensorflow_laughter": 0.007162272930145264,
+      "rust_laughter": 0.007162272930145264,
+      "rust_ms": 4.711800007498823
+    },
+    {
+      "name": "track_2@11.0",
+      "max_score_error": 5.066394805908203e-07,
+      "tensorflow_laughter": 0.0007167063886299729,
+      "rust_laughter": 0.0007166862487792969,
+      "rust_ms": 4.873300000326708
+    },
+    {
+      "name": "track_2@11.5",
+      "max_score_error": 1.0728836059570312e-06,
+      "tensorflow_laughter": 0.00010252084030071273,
+      "rust_laughter": 0.00010254979133605957,
+      "rust_ms": 4.45590000890661
+    },
+    {
+      "name": "track_2@12.0",
+      "max_score_error": 9.387731552124023e-07,
+      "tensorflow_laughter": 2.1158223262318643e-06,
+      "rust_laughter": 2.0563602447509766e-06,
+      "rust_ms": 4.66410000808537
+    },
+    {
+      "name": "track_2@12.5",
+      "max_score_error": 1.1175870895385742e-06,
+      "tensorflow_laughter": 0.0018108297372236848,
+      "rust_laughter": 0.0018108785152435303,
+      "rust_ms": 4.114499999559484
+    },
+    {
+      "name": "track_3@0.0",
+      "max_score_error": 1.4603137969970703e-06,
+      "tensorflow_laughter": 1.0018803777711582e-06,
+      "rust_laughter": 1.0132789611816406e-06,
+      "rust_ms": 4.400700010592118
+    },
+    {
+      "name": "track_3@0.5",
+      "max_score_error": 5.21540641784668e-06,
+      "tensorflow_laughter": 5.176145805307897e-06,
+      "rust_laughter": 5.185604095458984e-06,
+      "rust_ms": 4.2723000078694895
+    },
+    {
+      "name": "track_3@1.0",
+      "max_score_error": 6.3478946685791016e-06,
+      "tensorflow_laughter": 4.8099245759658515e-05,
+      "rust_laughter": 4.8100948333740234e-05,
+      "rust_ms": 4.673100003856234
+    },
+    {
+      "name": "track_3@1.5",
+      "max_score_error": 2.384185791015625e-06,
+      "tensorflow_laughter": 3.1040306112117833e-06,
+      "rust_laughter": 3.0994415283203125e-06,
+      "rust_ms": 4.894699988653883
+    },
+    {
+      "name": "track_3@2.0",
+      "max_score_error": 1.996755599975586e-06,
+      "tensorflow_laughter": 1.3982529480927042e-06,
+      "rust_laughter": 1.4007091522216797e-06,
+      "rust_ms": 4.139199998462573
+    },
+    {
+      "name": "track_3@2.5",
+      "max_score_error": 1.0132789611816406e-06,
+      "tensorflow_laughter": 1.4672807537863264e-06,
+      "rust_laughter": 1.4603137969970703e-06,
+      "rust_ms": 4.48399999004323
+    },
+    {
+      "name": "track_3@3.0",
+      "max_score_error": 1.0132789611816406e-06,
+      "tensorflow_laughter": 9.888963177218102e-07,
+      "rust_laughter": 1.0132789611816406e-06,
+      "rust_ms": 4.324199995608069
+    },
+    {
+      "name": "track_3@3.5",
+      "max_score_error": 1.5050172805786133e-06,
+      "tensorflow_laughter": 6.336946256624287e-08,
+      "rust_laughter": 8.940696716308594e-08,
+      "rust_ms": 4.246099997544661
+    },
+    {
+      "name": "track_3@4.0",
+      "max_score_error": 4.917383193969727e-07,
+      "tensorflow_laughter": 2.4409882826148532e-06,
+      "rust_laughter": 2.384185791015625e-06,
+      "rust_ms": 4.264700008207001
+    },
+    {
+      "name": "track_3@4.5",
+      "max_score_error": 2.8908252716064453e-06,
+      "tensorflow_laughter": 3.4412252716720104e-05,
+      "rust_laughter": 3.4421682357788086e-05,
+      "rust_ms": 4.053099997690879
+    },
+    {
+      "name": "track_3@5.0",
+      "max_score_error": 3.3676624298095703e-06,
+      "tensorflow_laughter": 0.01479173731058836,
+      "rust_laughter": 0.014791816473007202,
+      "rust_ms": 4.536399996140972
+    },
+    {
+      "name": "track_3@5.5",
+      "max_score_error": 4.380941390991211e-06,
+      "tensorflow_laughter": 0.7938178777694702,
+      "rust_laughter": 0.7938172817230225,
+      "rust_ms": 5.243199993856251
+    },
+    {
+      "name": "track_3@6.0",
+      "max_score_error": 1.430511474609375e-06,
+      "tensorflow_laughter": 0.047748517245054245,
+      "rust_laughter": 0.04774776101112366,
+      "rust_ms": 4.376800003228709
+    },
+    {
+      "name": "track_3@6.5",
+      "max_score_error": 8.940696716308594e-07,
+      "tensorflow_laughter": 0.13390274345874786,
+      "rust_laughter": 0.13390278816223145,
+      "rust_ms": 4.172600005404092
+    },
+    {
+      "name": "track_3@7.0",
+      "max_score_error": 2.4437904357910156e-06,
+      "tensorflow_laughter": 0.05359847843647003,
+      "rust_laughter": 0.05359870195388794,
+      "rust_ms": 4.411100002471358
+    },
+    {
+      "name": "track_3@7.5",
+      "max_score_error": 7.748603820800781e-07,
+      "tensorflow_laughter": 0.01083565317094326,
+      "rust_laughter": 0.01083594560623169,
+      "rust_ms": 4.4344999914756045
+    },
+    {
+      "name": "track_3@8.0",
+      "max_score_error": 2.1457672119140625e-06,
+      "tensorflow_laughter": 0.38257309794425964,
+      "rust_laughter": 0.38257429003715515,
+      "rust_ms": 4.200499999569729
+    },
+    {
+      "name": "track_3@8.5",
+      "max_score_error": 1.6987323760986328e-06,
+      "tensorflow_laughter": 0.1254820078611374,
+      "rust_laughter": 0.12548130750656128,
+      "rust_ms": 4.8944000009214506
+    },
+    {
+      "name": "track_3@9.0",
+      "max_score_error": 1.0728836059570312e-06,
+      "tensorflow_laughter": 0.006672649644315243,
+      "rust_laughter": 0.006672590970993042,
+      "rust_ms": 4.7778000007383525
+    },
+    {
+      "name": "track_3@9.5",
+      "max_score_error": 6.426125764846802e-07,
+      "tensorflow_laughter": 0.0009328465675935149,
+      "rust_laughter": 0.0009328126907348633,
+      "rust_ms": 4.170999993220903
+    },
+    {
+      "name": "track_3@10.0",
+      "max_score_error": 2.644956111907959e-06,
+      "tensorflow_laughter": 0.005838707555085421,
+      "rust_laughter": 0.005838662385940552,
+      "rust_ms": 4.110900001251139
+    },
+    {
+      "name": "track_3@10.5",
+      "max_score_error": 2.384185791015625e-06,
+      "tensorflow_laughter": 0.021880226209759712,
+      "rust_laughter": 0.02188020944595337,
+      "rust_ms": 4.1376000008312985
+    },
+    {
+      "name": "track_3@11.0",
+      "max_score_error": 1.6689300537109375e-06,
+      "tensorflow_laughter": 0.060068923979997635,
+      "rust_laughter": 0.06006866693496704,
+      "rust_ms": 4.5104999881004915
+    },
+    {
+      "name": "track_3@11.5",
+      "max_score_error": 1.4901161193847656e-06,
+      "tensorflow_laughter": 0.05604664236307144,
+      "rust_laughter": 0.056047290563583374,
+      "rust_ms": 4.584399997838773
+    },
+    {
+      "name": "track_3@12.0",
+      "max_score_error": 7.152557373046875e-07,
+      "tensorflow_laughter": 0.001580854062922299,
+      "rust_laughter": 0.0015808343887329102,
+      "rust_ms": 4.404300008900464
+    },
+    {
+      "name": "track_3@12.5",
+      "max_score_error": 5.704350769519806e-08,
+      "tensorflow_laughter": 0.0,
+      "rust_laughter": 0.0,
+      "rust_ms": 4.041899999720044
+    }
+  ],
+  "payload_bytes": 35137929
+}

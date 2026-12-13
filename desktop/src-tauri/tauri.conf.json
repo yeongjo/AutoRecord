@@ -1,0 +1,67 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "AutoRecord",
+  "version": "0.1.8",
+  "identifier": "com.autorecord.desktop",
+  "build": {
+    "beforeDevCommand": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File prepare-native.ps1 && npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File prepare-native.ps1 && npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "AutoRecord",
+        "width": 1280,
+        "height": 840,
+        "minWidth": 900,
+        "minHeight": 640,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; media-src 'self' http://127.0.0.1:*; frame-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "resources": {
+      "../../native/speech/runtime/Release/": "runtime/native/speech/runtime/Release/",
+      "../../native/speech/runtime/ggml-small.bin": "runtime/native/speech/runtime/ggml-small.bin",
+      "../../native/speech/runtime/ggml-silero-v6.2.0.bin": "runtime/native/speech/runtime/ggml-silero-v6.2.0.bin",
+      "../../native/speech/runtime/LICENSE-whisper.txt": "runtime/native/speech/runtime/LICENSE-whisper.txt",
+      "../../native/speech/runtime/LICENSE-model.txt": "runtime/native/speech/runtime/LICENSE-model.txt",
+      "../../native/speech/runtime/LICENSE-vad.txt": "runtime/native/speech/runtime/LICENSE-vad.txt",
+      "../../native/backend/bin/autorecord-backend.exe": "runtime/native/backend/bin/autorecord-backend.exe",
+      "../../native/recorder/bin/autorecord-recorder.exe": "runtime/native/recorder/bin/autorecord-recorder.exe",
+      "../../native/yamnet/models/": "runtime/native/yamnet/models/",
+      "resources/media/": "runtime/desktop/src-tauri/resources/media/",
+      "../THIRD_PARTY_NOTICES.txt": "runtime/THIRD_PARTY_NOTICES.txt",
+      "resources/licenses/": "runtime/licenses/"
+    },
+    "targets": [
+      "nsis"
+    ],
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFDNkY0MjAxRUJBQTA4MkMKUldRc0NLcnJBVUp2ckVNZXJuWjlhb2ZQdDNwaUNkQVo3OWxyRkFzcTNOc1cwdis3QzRIRGozK3UK",
+      "endpoints": [
+        "https://github.com/yeongjo/AutoRecord/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

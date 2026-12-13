@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoRecord · 전체 녹화</title>
+<style>
+body{font:16px system-ui;background:#11151d;color:#edf1f8;max-width:1000px;margin:32px auto;padding:0 20px}h1{font-size:26px}p,small{color:#b6c5d9}button{font:inherit;background:#73dfbb;color:#10231d;border:0;border-radius:6px;padding:10px;cursor:pointer}button:disabled{opacity:.4}.delete{background:#efadad}article{padding:16px;margin:12px 0;background:#202938;border-radius:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}strong{flex:1;overflow-wrap:anywhere}label{display:block;margin:18px 0}#status{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<h1>AutoRecord · 전체 녹화</h1>
+<p>저장된 프로젝트를 최신 녹화순으로 모두 표시합니다. 영상은 선택할 때 엽니다.</p>
+<fieldset><legend>기존 녹화파일 웃음 분석</legend>
+<p>OBS 없이 영상의 모든 오디오 트랙을 분석합니다. 원본을 보존하고 새 편집 프로젝트를 만듭니다.</p>
+<label for="videoPath">녹화파일 전체 경로</label><input id="videoPath" type="text" placeholder="C:\Videos\recording.mp4" style="width:min(100%,650px);padding:8px;box-sizing:border-box">
+<button id="pick">파일 선택</button> <button id="analyze">웃음 분석 시작</button>
+<p id="analysisStatus" role="status" aria-live="polite"></p><progress id="analysisProgress" max="100" value="0" aria-label="웃음 분석 진행률"></progress> <a id="analysisOpen" hidden style="color:#73dfbb">분석 결과 편집기 열기</a>
+<p>전체 파일을 처음 분석할 때는 시간이 걸립니다. 완료 후 기준값·앞뒤 여유 변경은 저장된 점수만 사용합니다. 분석 중에는 이 프로그램을 켜 두세요.</p>
+</fieldset>
+<button id="refresh">목록 새로고침</button><p id="count"></p>
+<label><input id="original" type="checkbox"> 삭제할 때 원본 영상도 함께 삭제 (복구 불가)</label>
+<small>기본 삭제: 프로젝트 JSON·북마크 CSV·미리보기. 원본과 저장한 편집 영상은 보존됩니다. 원본 삭제를 선택해도 편집 영상은 보존됩니다.</small>
+<p id="status" role="status" aria-live="polite"></p><main id="recordings"></main>
+<script>
+const status=document.querySelector('#status'),list=document.querySelector('#recordings');
+async function action(route,data){const response=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw Error(result.error);return result;}
+async function refresh(){try{const response=await fetch('recordings');if(!response.ok)throw Error('목록을 읽지 못했습니다.');const items=await response.json();document.querySelector('#count').textContent=`전체 ${items.length}개`;list.replaceChildren();for(const item of items){
+ const row=document.createElement('article'),title=document.createElement('strong');title.textContent=item.name;row.append(title);
+ const open=document.createElement('button');open.textContent='영상·편집 열기';open.onclick=async()=>{open.disabled=true;try{const result=await action('open',{id:item.id});location.href=result.url;}catch(e){status.textContent=e.message;open.disabled=false;}};row.append(open);
+ const remove=document.createElement('button');remove.textContent='삭제';remove.className='delete';remove.onclick=async()=>{remove.disabled=true;try{const original=document.querySelector('#original').checked;let video;if(original){const details=await action('details',{id:item.id});video=details.video;}const message=original?`${item.name}\n\n원본 영상도 영구 삭제합니다:\n${video}\n\n프로젝트·분석 정보·미리보기도 삭제합니다. 계속할까요?`:`${item.name}\n\n프로젝트·분석 정보·미리보기를 삭제할까요?\n원본 영상과 저장한 편집 영상은 보존됩니다.`;if(!confirm(message))return;await action('delete',{id:item.id,original,video_confirmation:video,confirm:true});status.textContent='삭제했습니다.';await refresh();}catch(e){status.textContent=e.message;}finally{remove.disabled=false;}};row.append(remove);list.append(row);
+ }if(!items.length)list.textContent='저장된 프로젝트가 없습니다. AutoRecord 실행 중 OBS 녹화를 종료하면 여기에 추가됩니다.';}catch(e){status.textContent=e.message;}}
+document.querySelector('#refresh').onclick=refresh;
+document.querySelector('#pick').onclick=async()=>{const button=document.querySelector('#pick');button.disabled=true;try{const result=await action('pick',{});if(result.path)document.querySelector('#videoPath').value=result.path;}catch(e){status.textContent=e.message;}finally{button.disabled=false;}};
+document.querySelector('#analyze').onclick=async()=>{const button=document.querySelector('#analyze');button.disabled=true;try{await action('analyze',{video:document.querySelector('#videoPath').value.trim()});await analysisPoll();}catch(e){document.querySelector('#analysisStatus').textContent=e.message;button.disabled=false;}};
+let analysisUrl=null;
+async function analysisPoll(){try{const response=await fetch('analysis');if(!response.ok)throw Error('분석 상태를 읽지 못했습니다.');const data=await response.json();document.querySelector('#analyze').disabled=data.busy;document.querySelector('#analysisStatus').textContent=data.message;document.querySelector('#analysisProgress').value=data.progress;const link=document.querySelector('#analysisOpen');link.hidden=!data.url;if(data.url){link.href=data.url;if(analysisUrl!==data.url){analysisUrl=data.url;await refresh();}}}catch(e){document.querySelector('#analysisStatus').textContent=e.message;}}
+refresh();
+analysisPoll();setInterval(analysisPoll,1500);
+</script></html>

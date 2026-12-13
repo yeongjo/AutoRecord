@@ -1,0 +1,2 @@
+# Legacy Python reference checks only; the Rust desktop app has no Python runtime.
+numpy>=1.26,<2

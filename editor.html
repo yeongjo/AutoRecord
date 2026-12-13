@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoRecord 편집기</title>
+<style>
+body{font:16px system-ui;background:#11151d;color:#edf1f8;max-width:1100px;margin:32px auto;padding:0 20px}video{width:100%;max-height:52vh;background:#000;border-radius:12px}button,input{font:inherit}button{background:#73dfbb;color:#10231d;border:0;border-radius:6px;padding:10px;cursor:pointer}button:disabled{opacity:.4}input[type=number]{width:100px;background:#202b3b;color:white;border:1px solid #506078;padding:6px}article{padding:16px;margin:12px 0;background:#202938;border-radius:8px}label{display:inline-block;margin:6px}small,p{color:#b6c5d9}#status{white-space:pre-wrap;overflow-wrap:anywhere}nav{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}h1{font-size:26px}
+
+*{box-sizing:border-box}body{max-width:none;margin:0;padding:20px 28px;background:#141518;font-size:14px}header{display:flex;gap:24px;align-items:center;margin-bottom:16px}header a{color:#a8b5ca}#summary{margin-left:auto;color:#9299a6;font-size:12px}video{display:block;height:52vh;max-height:none;border-radius:4px}button{background:#2b2e35;color:#e9edf4;padding:9px 14px}button:hover{background:#3d424d}#bookmark,#export{background:#a9d9ca;color:#13251f}.spacer{flex:1}nav{align-items:center}.timeline-head{display:flex;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums}#timeline{overflow-x:auto;padding-bottom:12px;background:#1b1d22;border-radius:6px}#track{position:relative;min-width:100%;height:152px}#ruler{height:30px;position:relative;border-bottom:1px solid #373a43}#ruler span{position:absolute;font-size:11px;color:#9098a8;white-space:nowrap;top:8px}#clips{position:relative;height:108px}article{position:absolute;top:12px;height:82px;margin:0;padding:12px 16px;border:1px solid #536979;border-radius:4px;background:#344c59;overflow:hidden;min-width:2px}article.active{border-color:#b9e7d7;box-shadow:inset 0 0 0 1px #b9e7d7}.timeline-tabs{display:inline-flex;gap:3px;padding:4px;margin:0;background:#22252a;border:1px solid #34383f;border-radius:9px}.timeline-tabs button{min-width:100px;padding:8px 18px;background:transparent;color:#9299a6;border-radius:6px}.timeline-tabs button[aria-selected="true"]{background:#46584f;color:#f0faf5}.timeline-tabs button:hover{color:#f0faf5}article label{display:block;white-space:nowrap;margin:0;font-size:12px}article small{display:block;white-space:nowrap;font-size:11px;margin-top:8px}.handle{position:absolute;top:0;bottom:0;width:12px;padding:0;border-radius:0;background:#8db6c9;cursor:ew-resize;touch-action:none}.handle.start{left:0}.handle.end{right:0}#playhead{position:absolute;top:0;bottom:0;width:2px;background:#e8ac85;pointer-events:none}details{color:#a1a8b5;margin-top:12px}details label{font-size:12px}#status{font-size:12px;min-height:18px;margin:8px 0}input[type=number]{width:80px}input[type=range]{vertical-align:middle}button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}@media(max-width:650px){body{padding:12px}video{height:40vh}nav{gap:6px}button{padding:8px}header{gap:12px}}
+.editor-toolbar{flex-wrap:nowrap;overflow-x:auto}.editor-toolbar>*{flex-shrink:0}.editor-toolbar button{white-space:nowrap}.editor-toolbar .spacer{flex:1 0 12px}
+</style>
+<header><strong>AutoRecord</strong><a id="library" hidden>녹화 목록</a><span id="summary"></span></header>
+<video id="video" controls preload="metadata"></video>
+<p id="mediaError" hidden>영상을 재생할 수 없습니다. H.264 코덱을 확인하세요.</p>
+<nav class="editor-toolbar"><div class="timeline-tabs" role="tablist" aria-label="타임라인 보기"><button id="sourceTab" role="tab" aria-selected="true" aria-controls="timeline">전체 영상</button><button id="clipsTab" role="tab" aria-selected="false" aria-controls="timeline" tabindex="-1">클립</button></div><button id="bookmark" aria-keyshortcuts="F4">클립 추가 (F4)</button><button id="remove" disabled aria-keyshortcuts="Delete">클립 삭제 (Del)</button><button id="split">분할</button><span class="spacer"></span><button id="save">저장</button><button id="export">영상 내보내기</button><button id="folder" hidden>폴더 열기</button></nav>
+<div class="timeline-head"><span id="clock">00:00:00.000</span><label>확대 <input id="zoom" type="range" min="25" max="400" value="100" aria-label="타임라인 확대"></label></div>
+<div id="timeline" role="tabpanel" aria-labelledby="sourceTab"><div id="track"><div id="ruler"></div><div id="clips"></div><div id="playhead"></div></div></div>
+<p id="status" role="status" aria-live="polite"></p>
+<details><summary>자동 선택 설정</summary><label>웃음 기준 <input id="threshold" type="number" min="0.001" max="1" step="0.01" value="0.12"></label>
+<label>클립 추가 앞 <input id="before" type="range" min="0" max="60" step="0.5" value="8"><output id="beforeValue">8초</output></label>
+<label>뒤 <input id="after" type="range" min="0" max="60" step="0.5" value="3"><output id="afterValue">3초</output></label>
+<button id="reselect" disabled>자동 선택 다시 만들기</button><small>적용하면 수동 편집을 대체합니다.</small><p id="scoresInfo" hidden></p></details>
+<script>
+const video=document.querySelector('video'), container=document.querySelector('#clips'), status=document.querySelector('#status');
+let project, ready=false, view="source", activeClip=null, thumbnailVideo, thumbnailQueue=Promise.resolve();
+const thumbnails=new Map();
+const time=n=>new Date(n*1000).toISOString().slice(11,23);
+const paddingDefaults={before:8,after:3};
+function showPadding(){for(const key of Object.keys(paddingDefaults))document.querySelector('#'+key+'Value').textContent=document.querySelector('#'+key).value+'초';}
+for(const key of Object.keys(paddingDefaults))document.querySelector('#'+key).oninput=()=>{showPadding();try{
+ // Cookies retain preferences across the editor's changing localhost ports.
+ const padding=Object.fromEntries(Object.keys(paddingDefaults).map(key=>[key,Number(document.querySelector('#'+key).value)]));
+ document.cookie='autorecord_padding='+encodeURIComponent(JSON.stringify(padding))+'; Max-Age=31536000; Path=/; SameSite=Strict';
+}catch{}};
+function loadPadding(){let saved={};try{const cookie=document.cookie.split('; ').find(item=>item.startsWith('autorecord_padding='));if(cookie)saved=JSON.parse(decodeURIComponent(cookie.slice('autorecord_padding='.length)))??{};}catch{}for(const [key,fallback] of Object.entries(paddingDefaults)){const value=saved[key];document.querySelector('#'+key).value=typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=60?value:project.padding?.[key]??fallback;}showPadding();}
+function summary(){const chosen=project.clips.filter(c=>c.selected);document.querySelector('#summary').textContent=`클립 ${chosen.length}개 · ${chosen.reduce((n,c)=>n+c.end-c.start,0).toFixed(1)}초 / 원본 ${project.duration.toFixed(1)}초`;}
+function trim(clip,index,key,value){
+ const previous=project.clips[index-1],next=project.clips[index+1];
+ const low=key==='start'?(previous?(previous.selected?previous.end:previous.start+.05):0):clip.start+.05;
+ const high=key==='start'?clip.end-.05:(next?(next.selected?next.start:next.end-.05):project.duration);
+ clip[key]=Math.max(low,Math.min(high,value));
+ if(key==='start'&&previous&&!previous.selected)previous.end=clip.start;
+ if(key==='end'&&next&&!next.selected)next.start=clip.end;
+ 
+}
+let fittedScale=12;
+const scale=()=>fittedScale*Number(document.querySelector('#zoom').value)/100;
+function fitTimeline(){
+ const entries=timelineClips(), viewport=document.querySelector('#timeline');
+ const start=view==='source'&&entries.length?entries[0].clip.start:0;
+ const end=entries.length?(view==='source'?entries.at(-1).clip.end:timelineDuration()):timelineDuration();
+ fittedScale=(viewport.clientWidth||1)/Math.max(.05,end-start);
+ document.querySelector('#zoom').value=100;draw();viewport.scrollLeft=start*scale();
+}
+function timelineClips(){let offset=0;return project.clips.flatMap((clip,index)=>{if(!clip.selected)return [];const start=view==='source'?clip.start:offset;offset+=clip.end-clip.start;return [{clip,index,start}];});}
+function timelineDuration(){return view==='source'?project.duration:project.clips.reduce((n,c)=>n+(c.selected?c.end-c.start:0),0);}
+function sourceTime(at){const entries=timelineClips();if(view==='source')return Math.max(0,Math.min(project.duration,at));for(const {clip,start} of entries){if(at<start+clip.end-clip.start)return clip.start+Math.max(0,at-start);}return entries.at(-1)?.clip.end??0;}
+function displayTime(at){if(view==='source')return at;let offset=0;for(const {clip} of timelineClips()){if(at<clip.start)return offset;if(at<=clip.end)return offset+at-clip.start;offset+=clip.end-clip.start;}return offset;}
+function setView(next){if(!project)return;view=next;video.pause();if(view==='clips')video.currentTime=sourceTime(displayTime(video.currentTime));activeClip=null;fitTimeline();}
+document.querySelector('#sourceTab').onclick=()=>setView('source');
+document.querySelector('#clipsTab').onclick=()=>setView('clips');
+for(const id of ['sourceTab','clipsTab'])document.querySelector('#'+id).onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'source':e.key==='End'?'clips':view==='source'?'clips':'source';setView(next);document.querySelector(next==='source'?'#sourceTab':'#clipsTab').focus();}};
+document.querySelector('#remove').onclick=()=>{if(!activeClip)return;activeClip.selected=false;activeClip=null;draw();};
+function draw(){if(activeClip&&!project.clips.includes(activeClip))activeClip=null;container.replaceChildren();document.querySelector('#track').style.width=timelineDuration()*scale()+'px';document.querySelector('#remove').disabled=!activeClip;for(const [id,selected] of [['sourceTab',view==='source'],['clipsTab',view==='clips']]){const tab=document.querySelector('#'+id);tab.setAttribute('aria-selected',selected);tab.tabIndex=selected?0:-1;}document.querySelector('#timeline').setAttribute('aria-labelledby',view==='source'?'sourceTab':'clipsTab');
+ const ruler=document.querySelector('#ruler');ruler.replaceChildren();const step=Math.max(1,Math.ceil(80/scale()));
+ for(let t=0;t<timelineDuration();t+=step){const tick=document.createElement('span');tick.style.left=t*scale()+'px';tick.textContent=time(t).slice(0,8);ruler.append(tick);}
+ timelineClips().forEach(({clip,index,start})=>{
+ const row=document.createElement('article');row.className=clip===activeClip?'active':'';row.tabIndex=0;row.setAttribute('aria-label',`클립 ${index+1}`);row.onclick=()=>{activeClip=clip;draw();};row.onkeydown=e=>{if(e.key==='Enter'){activeClip=clip;draw();}};
+ const position=()=>{row.style.left=(view==='source'?clip.start:start)*scale()+'px';row.style.width=(clip.end-clip.start)*scale()+'px';detail.textContent=time(clip.start)+' – '+time(clip.end);};
+ const label=document.createElement('label');label.textContent=`클립 ${index+1}`;row.append(label);
+ const detail=document.createElement('small');row.append(detail);position();
+ captureThumbnails(clip,row);
+ row.ondblclick=()=>{video.currentTime=clip.start;video.play().catch(e=>status.textContent=e.message);};
+ for(const key of ['start','end']){const handle=document.createElement('button');handle.className='handle '+key;handle.setAttribute('aria-label',`클립 ${index+1} ${key==='start'?'시작':'끝'} 조절`);handle.title='드래그 또는 방향키로 0.1초 조절';
+ handle.onclick=e=>e.stopPropagation();handle.onpointerdown=e=>{e.preventDefault();e.stopPropagation();video.pause();const x=e.clientX,initial=clip[key];handle.setPointerCapture(e.pointerId);handle.onpointermove=move=>{trim(clip,index,key,initial+(move.clientX-x)/scale());position();summary();video.currentTime=clip[key];};handle.onpointerup=handle.onpointercancel=()=>{handle.onpointermove=null;draw();};};
+ handle.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();video.pause();trim(clip,index,key,clip[key]+(e.key==='ArrowLeft'?-.1:.1));position();summary();video.currentTime=clip[key];draw();}};row.append(handle);}
+ container.append(row);
+ });summary();updatePlayhead();}
+function updatePlayhead(){const at=displayTime(video.currentTime||0),head=document.querySelector('#playhead');head.hidden=at<0||at>=timelineDuration();head.style.left=at*scale()+'px';document.querySelector('#clock').textContent=time(displayTime(video.currentTime||0));}
+function captureThumbnails(clip,row){
+ const key=`${clip.start}:${clip.end}`;row.thumbnailKey=key;
+ const show=image=>{if(image&&row.thumbnailKey===key){row.style.backgroundImage=`linear-gradient(#0006,#0006),url("${image}")`;row.style.backgroundSize='auto 100%';row.style.backgroundRepeat='repeat-x';}};
+ if(thumbnails.has(key)){thumbnails.get(key).then(show);return;}
+ if(!ready)return;
+ if(!thumbnailVideo){thumbnailVideo=document.createElement('video');thumbnailVideo.muted=true;thumbnailVideo.preload='auto';thumbnailVideo.src='video';}
+ const task=thumbnailQueue.then(async()=>{await new Promise(resolve=>{if(thumbnailVideo.readyState>=1)resolve();else thumbnailVideo.onloadedmetadata=resolve;});const canvas=document.createElement('canvas'),context=canvas.getContext('2d');canvas.width=160*Math.ceil((clip.end-clip.start)/3);canvas.height=90;for(let at=clip.start,index=0;at<clip.end;at+=3,index++){const frame=Math.min(at+.05,clip.end-.01);if(Math.abs(thumbnailVideo.currentTime-frame)>.01)await new Promise(resolve=>{thumbnailVideo.onseeked=resolve;thumbnailVideo.currentTime=frame;});context.drawImage(thumbnailVideo,index*160,0,160,90);}return canvas.toDataURL('image/jpeg',.65);}).catch(()=>null);
+ thumbnailQueue=task;thumbnails.set(key,task);task.then(image=>{if(image)for(const item of container.children)if(item.thumbnailKey===key){item.style.backgroundImage=`linear-gradient(#0006,#0006),url("${image}")`;item.style.backgroundSize='auto 100%';item.style.backgroundRepeat='repeat-x';}});
+}
+video.onloadedmetadata=()=>draw();
+document.querySelector('#zoom').oninput=()=>{if(project)draw();};
+document.querySelector('#timeline').onwheel=e=>{if(!project)return;e.preventDefault();const zoom=document.querySelector('#zoom');zoom.value=Math.max(Number(zoom.min),Math.min(Number(zoom.max),Number(zoom.value)*(e.deltaY<0?1.1:1/1.1)));zoom.dispatchEvent(new Event('input'));};
+document.querySelector('#ruler').onclick=e=>{video.currentTime=sourceTime((e.clientX-document.querySelector('#track').getBoundingClientRect().left)/scale());updatePlayhead();};
+document.querySelector('#split').onclick=()=>{if(!project)return;const at=video.currentTime,index=project.clips.findIndex(c=>c.selected&&c.start<at&&at<c.end);if(index<0)return;const clip=project.clips[index],right=JSON.parse(JSON.stringify(clip));right.start=at;clip.end=at;project.clips.splice(index+1,0,right);draw();};
+let bookmarkPending=false;
+async function bookmark(){if(!project||bookmarkPending)return;if(!ready){status.textContent='영상 준비가 끝난 뒤 클립을 추가할 수 있습니다.';return;}bookmarkPending=true;
+ try{const response=await fetch('bookmark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seconds:video.currentTime,clips:project.clips,before:Number(document.querySelector('#before').value),after:Number(document.querySelector('#after').value)})});const result=await response.json();if(!response.ok)throw Error(result.error);project=result.project;draw();status.textContent='클립 추가 · '+time(result.seconds);}catch(e){status.textContent=e.message;}finally{bookmarkPending=false;}}
+document.querySelector('#bookmark').onclick=bookmark;
+document.onkeydown=e=>{
+ if(e.key==='F4'){e.preventDefault();if(!e.repeat)bookmark();return;}
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing||e.target?.isContentEditable||e.target?.closest?.('input,textarea,select'))return;
+ if(e.key==='Delete'){e.preventDefault();if(!e.repeat)document.querySelector('#remove').onclick();return;}
+ if(e.code!=='Space'&&e.key!==' ')return;
+ e.preventDefault();
+ if(e.repeat||!ready)return;
+ if(video.paused)video.play().catch(error=>status.textContent=error.message);else video.pause();
+};
+async function poll(reload=false){try{const response=await fetch('project');if(!response.ok)throw Error('프로젝트를 읽지 못했습니다.');const data=await response.json();document.querySelector('#folder').hidden=!data.output;if(data.library_url){const link=document.querySelector('#library');link.href=data.library_url;link.hidden=false;}if(!project||reload){project=data.project;fitTimeline();loadPadding();document.querySelector('#threshold').value=project.detection?.threshold??0.12;document.querySelector('#reselect').disabled=project.sample_count===undefined;document.querySelector('#scoresInfo').textContent=project.sample_count===undefined?'이전 프로젝트: 전체 점수가 없어 기준값 변경에는 원본 재분석이 필요합니다.':`저장 점수 ${project.sample_count}개 · 최고 웃음 점수 ${project.max_laughter_score.toFixed(3)} · 연속 조건 ${project.detection.hits} · 중복 간격 ${project.detection.cooldown}초`;}status.textContent=data.message;document.querySelector('#export').disabled=data.busy;if(data.preview_ready&&!ready){ready=true;video.src='video';}}catch(e){status.textContent=e.message;}}
+document.querySelector('#reselect').onclick=async()=>{if(!confirm('수동 편집을 대체하고 자동 선택을 다시 만드시겠습니까?'))return;try{const padding=Object.fromEntries(Object.keys(paddingDefaults).map(key=>[key,Number(document.querySelector('#'+key).value)]));const response=await fetch('reselect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({threshold:Number(document.querySelector('#threshold').value),...padding})});const data=await response.json();if(!response.ok)throw Error(data.error);video.pause();await poll(true);}catch(e){status.textContent=e.message;}};
+async function save(route){try{const response=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clips:project.clips})});const result=await response.json();if(!response.ok)throw Error(result.error);status.textContent=route==='save'?'선택을 저장했습니다.':'저장 시작';if(route==='export')await poll();}catch(e){status.textContent=e.message;}}
+document.querySelector('#save').onclick=()=>save('save');document.querySelector('#export').onclick=()=>save('export');
+document.querySelector('#folder').onclick=async()=>{try{const response=await fetch('folder',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const data=await response.json();if(!response.ok)throw Error(data.error);}catch(e){status.textContent=e.message;}};
+function advanceClip(restart=false){
+ if(view!=='clips'||!project||video.seeking)return;
+ const entries=timelineClips(),at=video.currentTime;
+ // Browsers can round currentTime just below a fractional seek target.
+ if(entries.some(({clip})=>{const epsilon=Math.min(.01,(clip.end-clip.start)/4);return at>=clip.start-epsilon&&at<clip.end-epsilon;}))return;
+ const next=entries.find(({clip})=>clip.start>at)??(restart?entries[0]:null);
+ if(next)video.currentTime=next.clip.start;else video.pause();
+}
+video.onplay=()=>advanceClip(true);
+video.ontimeupdate=()=>{if(!video.paused)advanceClip();updatePlayhead();};
+video.onerror=()=>document.querySelector('#mediaError').hidden=false;
+poll();setInterval(poll,2000);
+</script></html>

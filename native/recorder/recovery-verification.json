@@ -1,0 +1,14 @@
+[
+  {
+    "mode": "graceful",
+    "duration": 2.983333,
+    "fps": "60/1",
+    "packets": 179
+  },
+  {
+    "mode": "interrupted",
+    "duration": 5.7,
+    "fps": "60/1",
+    "packets": 342
+  }
+]

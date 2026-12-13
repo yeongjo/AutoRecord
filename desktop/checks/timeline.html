@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><title>AutoRecord 타임라인 확인</title><div id="root"></div>
+<script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {Editor} from '/src/Editor.tsx';
+import '/src/style.css';
+import '/src/editor.css';
+const fixture = await fetch('/.checks/state.json').then(response => response.json());
+window.__TAURI_INTERNALS__ = {invoke: async (_command, {route}) => {
+  if (route === 'project') return fixture.state;
+  if (route === 'project_scores') return fixture.scores;
+  throw new Error('이 화면은 합성 데이터로 썸네일·그래프·탐색만 확인합니다.');
+}};
+createRoot(document.getElementById('root')).render(React.createElement('div', {className:'app'},
+  React.createElement('aside', null, React.createElement('h2', null, 'AutoRecord')), React.createElement('main', null,
+  React.createElement('header', null, '합성 영상 · 타임라인 기능 확인'),
+  React.createElement(Editor, {id:'timeline-fixture', back:()=>{}, report:message=>alert(message)}))));
+</script></html>

@@ -1,0 +1,181 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const script = fs.readFileSync('editor.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+const jar = {cookie: ''};
+function browser(padding) {
+  const nodes = {};
+  function node(){return {style:{},clientWidth:600,scrollLeft:0,children:[],setAttribute(key,value){this[key]=value;},replaceChildren(){this.children=[];},append(...items){this.children.push(...items);}};}
+  const document = {createElement:node,querySelector(selector) {return nodes[selector] ??= Object.assign(node(),{value: selector === '#before' ? '8' : selector === '#zoom' ? '100' : '3',currentTime:0,pause(){this.paused=true;}});}};
+  Object.defineProperty(document, 'cookie', {
+    get() {if (jar.blocked) throw Error('storage blocked'); return jar.cookie;},
+    set(value) {if (jar.blocked) throw Error('storage blocked'); jar.cookie = value.split(';')[0];},
+  });
+  const context = vm.createContext({document, fetch: () => new Promise(() => {}), setInterval() {}});
+  vm.runInContext(script, context);
+  vm.runInContext(`project=${JSON.stringify({padding})};loadPadding();`, context);
+  return {nodes, context, document};
+}
+const first = browser({before: 7, after: 2});
+assert.equal(Number(first.nodes['#before'].value), 7);
+first.nodes['#before'].value = '12.5';
+first.nodes['#after'].value = '0';
+first.nodes['#before'].oninput();
+const reopened = browser({before: 8, after: 3});
+assert.equal(Number(reopened.nodes['#before'].value), 12.5);
+assert.equal(Number(reopened.nodes['#after'].value), 0);
+assert.equal(reopened.nodes['#manual_after'], undefined);
+assert.equal(reopened.nodes['#beforeValue'].textContent, '12.5초');
+jar.cookie = 'autorecord_padding=' + encodeURIComponent(JSON.stringify({before: -1, after: 100}));
+const invalid = browser({before: 6, after: 4});
+assert.equal(Number(invalid.nodes['#before'].value), 6);
+assert.equal(Number(invalid.nodes['#after'].value), 4);
+jar.cookie = 'autorecord_padding=broken-json';
+assert.doesNotThrow(() => browser({before: 8, after: 3}));
+jar.blocked = true;
+assert.doesNotThrow(() => first.nodes['#before'].oninput());
+assert.doesNotThrow(() => browser({before: 8, after: 3}));
+console.log('Browser padding persistence checks passed');
+
+const editing=browser({before:8,after:3});
+vm.runInContext("project={duration:30,clips:[{start:0,end:10,selected:false},{start:10,end:20,selected:true},{start:20,end:30,selected:false}]};trim(project.clips[1],1,'start',5);trim(project.clips[1],1,'end',25);",editing.context);
+assert.equal(vm.runInContext('project.clips[0].end',editing.context),5);
+assert.equal(vm.runInContext('project.clips[2].start',editing.context),25);
+vm.runInContext("trim(project.clips[1],1,'start',100);",editing.context);
+assert.ok(vm.runInContext('project.clips[1].start<project.clips[1].end',editing.context));
+let bookmarks=0;
+editing.context.bookmark=()=>bookmarks++;
+editing.document.onkeydown({key:'F4',repeat:false,preventDefault(){}});
+editing.document.onkeydown({key:'F4',repeat:true,preventDefault(){}});
+assert.equal(bookmarks,1);
+console.log('Timeline and F4 checks passed');
+
+vm.runInContext("project={duration:60,clips:[{start:0,end:10,selected:false},{start:10,end:20,selected:true},{start:20,end:35,selected:false},{start:35,end:40,selected:true}]};view='source';draw();",editing.context);
+assert.equal(editing.nodes['#clips'].children.length,2);
+assert.equal(editing.nodes['#clips'].children[0].style.left,'120px');
+assert.equal(editing.nodes['#clips'].children[1].style.left,'420px');
+assert.equal(vm.runInContext('timelineDuration()',editing.context),60);
+vm.runInContext("setView('clips')",editing.context);
+assert.equal(editing.nodes['#clips'].children.length,2);
+assert.equal(editing.nodes['#clips'].children[0].style.left,'0px');
+assert.equal(editing.nodes['#clips'].children[1].style.left,'400px');
+assert.equal(vm.runInContext('timelineDuration()',editing.context),15);
+assert.equal(vm.runInContext('sourceTime(10)',editing.context),35);
+assert.equal(vm.runInContext('sourceTime(15)',editing.context),40);
+assert.equal(vm.runInContext('displayTime(37)',editing.context),12);
+assert.equal(vm.runInContext('displayTime(25)',editing.context),10);
+editing.nodes['#clips'].children[1].onclick();
+editing.nodes['#remove'].onclick();
+assert.equal(editing.nodes['#clips'].children.length,1);
+assert.equal(vm.runInContext('timelineDuration()',editing.context),10);
+vm.runInContext("setView('source')",editing.context);
+assert.equal(vm.runInContext('timelineDuration()',editing.context),60);
+console.log('Source and joined timeline, time mapping and removal checks passed');
+
+vm.runInContext("project.clips[3].selected=true;setView('clips');video.paused=false;video.currentTime=25;video.ontimeupdate();",editing.context);
+assert.equal(editing.nodes.video.currentTime,35);
+vm.runInContext("video.currentTime=40;video.ontimeupdate();",editing.context);
+assert.equal(editing.nodes.video.paused,true);
+vm.runInContext("project.clips.forEach(c=>c.selected=false);draw();",editing.context);
+assert.equal(editing.nodes['#clips'].children.length,0);
+assert.equal(vm.runInContext('sourceTime(0)',editing.context),0);
+console.log('Joined playback gap, end and empty timeline checks passed');
+
+vm.runInContext("project={duration:10000,clips:[{start:1000,end:1010,selected:true},{start:1090,end:1100,selected:true}]};document.querySelector('#timeline').scrollLeft=1234;setView('source');",editing.context);
+assert.equal(editing.nodes['#clips'].children[0].style.left,'6000px');
+assert.equal(editing.nodes['#clips'].children[1].style.left,'6540px');
+assert.equal(editing.nodes['#track'].style.width,'60000px');
+assert.equal(editing.nodes['#timeline'].scrollLeft,6000);
+assert.equal(editing.nodes['#clips'].children[0].style.left.replace('px','')-editing.nodes['#timeline'].scrollLeft,0);
+assert.equal(parseFloat(editing.nodes['#clips'].children[1].style.left)+parseFloat(editing.nodes['#clips'].children[1].style.width)-editing.nodes['#timeline'].scrollLeft,600);
+vm.runInContext("document.querySelector('#zoom').value=400;document.querySelector('#zoom').oninput();setView('clips');",editing.context);
+assert.equal(editing.nodes['#clips'].children[1].style.left,'300px');
+assert.equal(editing.nodes['#track'].style.width,'600px');
+assert.equal(Number(editing.nodes['#zoom'].value),100);
+vm.runInContext("setView('source');video.currentTime=0;updatePlayhead();",editing.context);
+assert.equal(editing.nodes['#playhead'].hidden,false);
+vm.runInContext("project.clips=[];setView('clips');",editing.context);
+assert.ok(Number.isFinite(vm.runInContext('scale()',editing.context)));
+console.log('Tab auto-fit, full source extent, scroll positioning and empty timeline checks passed');
+
+vm.runInContext("project={duration:10000,clips:[{start:1000,end:1100,selected:true}]};setView('source');document.querySelector('#track').getBoundingClientRect=()=>({left:20-document.querySelector('#timeline').scrollLeft});document.querySelector('#ruler').onclick({clientX:320});",editing.context);
+assert.equal(editing.nodes.video.currentTime,1050);
+assert.equal(editing.nodes['#playhead'].style.left,'6300px');
+console.log('Scrolled timeline seeking checks passed');
+
+vm.runInContext("project={duration:60,clips:[{start:10,end:20,selected:true},{start:35,end:40,selected:true}]};setView('clips');video.currentTime=25;video.paused=false;video.onplay();",editing.context);
+assert.equal(editing.nodes.video.currentTime,35);
+vm.runInContext("video.currentTime=40;video.onplay();",editing.context);
+assert.equal(editing.nodes.video.currentTime,10);
+vm.runInContext("setView('source');video.currentTime=25;video.onplay();",editing.context);
+assert.equal(editing.nodes.video.currentTime,25);
+assert.equal(editing.nodes['#sourceTab']['aria-selected'],true);
+assert.equal(editing.nodes['#clipsTab'].tabIndex,-1);
+assert.equal(editing.nodes['#timeline']['aria-labelledby'],'sourceTab');
+vm.runInContext("project.clips=[];setView('clips');video.paused=false;video.onplay();",editing.context);
+assert.equal(editing.nodes.video.paused,true);
+assert.equal(editing.nodes['#clipsTab']['aria-selected'],true);
+assert.ok(!fs.readFileSync('editor.html','utf8').includes('id="preview"'));
+console.log('Native playback and grouped tab checks passed');
+
+vm.runInContext("project={duration:10000,clips:[{start:1000,end:1100,selected:true}]};setView('source');document.querySelector('#timeline').scrollLeft=0;document.querySelector('#ruler').onclick({clientX:20});",editing.context);
+assert.equal(editing.nodes.video.currentTime,0);
+vm.runInContext("document.querySelector('#timeline').scrollLeft=59400;document.querySelector('#ruler').onclick({clientX:620});",editing.context);
+assert.equal(editing.nodes.video.currentTime,10000);
+console.log('Full original timeline remains seekable before and after fitted clips');
+
+let playCalls=0, preventedSpace=0;
+editing.nodes.video.play=()=>{playCalls++;editing.nodes.video.paused=false;editing.nodes.video.onplay();return Promise.resolve();};
+vm.runInContext("ready=true;setView('source');",editing.context);
+const space={key:' ',code:'Space',target:{closest(){return null;}},preventDefault(){preventedSpace++;}};
+editing.document.onkeydown(space);
+assert.equal(playCalls,1);
+assert.equal(editing.nodes.video.paused,false);
+editing.document.onkeydown({...space,repeat:true});
+assert.equal(editing.nodes.video.paused,false);
+editing.document.onkeydown(space);
+assert.equal(editing.nodes.video.paused,true);
+assert.equal(preventedSpace,3);
+editing.document.onkeydown({...space,target:{closest(){return {};}}});
+editing.document.onkeydown({...space,target:{isContentEditable:true}});
+editing.document.onkeydown({...space,ctrlKey:true});
+assert.equal(playCalls,1);
+assert.equal(preventedSpace,3);
+vm.runInContext("setView('clips');video.currentTime=1100;",editing.context);
+editing.document.onkeydown(space);
+assert.equal(editing.nodes.video.currentTime,1000);
+assert.equal(playCalls,2);
+console.log('Space playback, repeat, editable fields and clip replay checks passed');
+
+vm.runInContext("project={duration:60,clips:[{start:10,end:20,selected:true},{start:35,end:40,selected:true}]};setView('source');activeClip=project.clips[0];draw();",editing.context);
+let deletePrevented=0;
+const del={key:'Delete',preventDefault(){deletePrevented++;}};
+editing.document.onkeydown({...del,target:{closest(){return {};}}});
+assert.equal(vm.runInContext('project.clips[0].selected',editing.context),true);
+editing.document.onkeydown(del);
+assert.equal(vm.runInContext('project.clips[0].selected',editing.context),false);
+assert.equal(editing.nodes['#clips'].children.length,1);
+vm.runInContext('activeClip=project.clips[1]',editing.context);
+editing.document.onkeydown({...del,repeat:true});
+assert.equal(vm.runInContext('project.clips[1].selected',editing.context),true);
+vm.runInContext('activeClip=null',editing.context);
+assert.doesNotThrow(()=>editing.document.onkeydown(del));
+assert.equal(deletePrevented,3);
+console.log('Delete selected clip and input/repeat guards passed');
+
+vm.runInContext("project={duration:60,clips:[{start:10,end:20,selected:true},{start:35.123456,end:40,selected:true}]};setView('clips');trim(project.clips[0],0,'end',18.123456);video.currentTime=18.123456;",editing.context);
+editing.document.onkeydown(space);
+assert.equal(editing.nodes.video.currentTime,35.123456);
+assert.equal(editing.nodes.video.paused,false);
+// Simulate browser precision reduction after a fractional seek.
+vm.runInContext('video.currentTime=35.12;video.ontimeupdate();video.ontimeupdate();',editing.context);
+assert.equal(editing.nodes.video.currentTime,35.12);
+assert.equal(editing.nodes.video.paused,false);
+vm.runInContext('video.seeking=true;video.currentTime=25;video.ontimeupdate();',editing.context);
+assert.equal(editing.nodes.video.currentTime,25);
+assert.equal(editing.nodes.video.paused,false);
+vm.runInContext('video.seeking=false;video.ontimeupdate();',editing.context);
+assert.equal(editing.nodes.video.currentTime,35.123456);
+vm.runInContext('video.currentTime=40;video.ontimeupdate();',editing.context);
+assert.equal(editing.nodes.video.paused,true);
+console.log('Trimmed fractional clip boundary, rounded seek and seeking guard checks passed');

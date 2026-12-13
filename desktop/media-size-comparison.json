@@ -1,0 +1,10 @@
+{
+  "measured_date": "2026-10-17",
+  "units": "bytes",
+  "current_shared_binaries": 195226112,
+  "essentials_executables": 210644992,
+  "essentials_zip": 114768076,
+  "essentials_sha256": "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba",
+  "source": "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
+  "decision": "Keep shared build: smaller installed payload for ffmpeg + ffprobe"
+}

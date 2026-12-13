@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-window",
+  "description": "Local app event subscription only. Embedded editor pages have no capabilities.",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}
