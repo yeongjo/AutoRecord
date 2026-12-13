@@ -1,3 +1,8 @@
+AutoRecord 0.1.9 — Windows x64
+
+- Keyword detection now also matches a near-pronunciation of a Korean keyword: the same-length text may differ from the keyword by exactly one jamo in the same position, from a fixed list of similar sounds (e.g. ㄱ/ㄲ/ㅋ onsets, ㅐ/ㅔ vowels, neutralized codas). Added, missing or shifted letters still do not match. Exact matches and the fixed aliases work as before; the speech model (Whisper Small) and voice detection (Silero) are unchanged.
+- Known limit: some ordinary phrases that sound one letter away from a keyword can also match.
+
 AutoRecord 0.1.8 — Windows x64
 
 - The clips tab now comes first and is selected when a recording opens. In it, arrow and Z/X skips count clip time only, so they no longer stop in cut-out gaps.
