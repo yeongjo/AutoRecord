@@ -27,10 +27,33 @@ fn matches(text: &str, words: &[String]) -> bool {
 }
 fn matched_keywords(text: &str, words: &[String]) -> Vec<String> {
     let text = normalize(text);
-    words.iter().filter(|word| { let word = normalize(word); !word.is_empty() && (text.contains(&word) || recognition_aliases(&word).iter().any(|alias| text.contains(alias))) }).cloned().collect()
+    let chars: Vec<char> = text.chars().collect();
+    words.iter().filter(|word| { let word = normalize(word); !word.is_empty() && (text.contains(&word) || recognition_aliases(&word).iter().any(|alias| text.contains(alias)) || near_pronunciation(&chars, &word)) }).cloned().collect()
 }
 
-// shortcut: aliases measured in the user's recording; add only verified errors to avoid fuzzy false hits.
+// #381 benchmark rule: an equal-length Hangul span differing by exactly one whitelisted jamo
+// in the same slot. No insertion/deletion or onset<->coda moves, so 신발 never matches 시발.
+const NEAR_JAMO: [&[&str]; 3] = [
+    &["ㄱㄲㅋ", "ㄷㄸㅌ", "ㅂㅃㅍ", "ㅅㅆ", "ㅈㅉㅊ"],
+    &["ㅐㅔ", "ㅒㅖ", "ㅐㅒ", "ㅔㅖ", "ㅚㅙㅞ"],
+    &["ㄱㄲㅋ", "ㅂㅍ", "ㄷㅅㅆㅈㅊㅌㅎ"],
+];
+const JAMO: [&str; 3] = ["ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ", "_ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"];
+fn jamo(c: char) -> Option<[char; 3]> {
+    let n = (c as u32).checked_sub(0xAC00).filter(|n| *n < 11172)? as usize;
+    let pick = |slot: usize, i: usize| JAMO[slot].chars().nth(i).unwrap();
+    Some([pick(0, n / 588), pick(1, n / 28 % 21), pick(2, n % 28)])
+}
+fn near_pronunciation(text: &[char], word: &str) -> bool {
+    let Some(word) = word.chars().map(jamo).collect::<Option<Vec<_>>>() else { return false; };
+    text.windows(word.len()).any(|span| {
+        let Some(span) = span.iter().copied().map(jamo).collect::<Option<Vec<_>>>() else { return false; };
+        let mut edits = span.iter().zip(&word).flat_map(|(x, y)| (0..3).map(move |slot| (slot, x[slot], y[slot]))).filter(|(_, a, b)| a != b);
+        matches!((edits.next(), edits.next()), (Some((slot, a, b)), None) if NEAR_JAMO[slot].iter().any(|group| group.contains(a) && group.contains(b)))
+    })
+}
+
+// shortcut: aliases measured in the user's recording that the near-pronunciation rule cannot express.
 fn recognition_aliases(word: &str) -> &'static [&'static str] {
     match word {
         "개웃겨" => &["깨웃겨"],
@@ -210,6 +233,17 @@ mod tests {
         assert_eq!(matched_keywords("깨 웃겨, 개벌어지", &words), words);
         assert!(matched_keywords("웃겨, 벌레", &words).is_empty());
         assert!(matched_keywords("개벌어지", &["버러지".to_owned()]).is_empty());
+    }
+    #[test]
+    fn near_pronunciation_matches_benchmark_errors_but_not_near_words() {
+        let words: Vec<String> = ["시발", "씨발", "병신", "개새끼", "개버러지", "개웃겨"].map(String::from).into();
+        assert_eq!(matched_keywords("이게 버러지", &words), vec!["개버러지"]);
+        assert_eq!(matched_keywords("평신", &words), vec!["병신"]);
+        assert_eq!(matched_keywords("진짜 걔 웃겨", &words), vec!["개웃겨"]);
+        for text in ["신발", "아 씨앗", "병실", "개 사료야", "이 개 벌레지", "계새야"] {
+            assert!(matched_keywords(text, &words).is_empty(), "{text}");
+        }
+        assert!(matched_keywords("cut", &["cat".to_owned()]).is_empty());
     }
     #[test]
     #[ignore = "Requires AUTORECORD_SPEECH_FIXTURE pointing to the user's 31-second recording"]
